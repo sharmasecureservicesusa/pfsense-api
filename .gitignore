@@ -1,5 +1,13 @@
 .idea
-tests/unit_test_framework/__pycache__/
+tests/e2e_test_framework/__pycache__/
 *.DS_Store
 .phplint-cache
-
+*.pyc
+venv/
+/vendor/
+.vagrant
+*.pkg
+node_modules
+.phpdoc/
+site/
+/phpDocumentor.phar

@@ -1,541 +1,360 @@
-How to Contribute
-=================
-Thank you for your interest in contributing to this project! Community support is essential to keep this package secure,
-efficient, and useful. Your contributions are very much appreciated. To ensure this project can achieve and retain a 
-production ready package, please follow the guidelines detailed in this document.
+# Development and Contribution Guide
 
-Requirements
-------------
-If you plan on contributing, please follow these basic requirements
-- Do not introduce known vulnerabilities. Please do your due diligence before integrating anything that may be insecure.
-- Be respectful. Open source contributions are a learning experience for all developers regardless of skill level. 
- Please be kind and helpful towards other contributors.
-- Write ethical code. Please do not steal code and claim it as your own. 
+To get started with development on the pfSense REST API package, you will need to have a good understanding of the
+package's structure, object-oriented PHP, and how to contribute to the project. This guide will help you get started
+with the REST API package and provide you with the information you need to develop effectively.
 
-Testing
--------
-It is preferred that any API endpoints or core features of this package include unit tests at the time they are written.
-This will help speed up pull requests, and assist in future regression testing. For example, if you write a new API
-endpoint please include a unit test that will thoroughly test the extent of that endpoint. Python3 is the preferred
-language for unit tests. Seeing as changes will primarily be to API endpoints, please consider Python3's `requests` 
-module.
+## Contributing
 
-Proposing Changes
------------------
-A pull request is required for any proposed change. It is preferred that you fork the main project, make your changes,
-then submit a pull request to merge your changes to the main project's current development branch. Once merged, your
-changes will be made available upon the next release.
+For those looking to contribute to the project, you can contribute to the project in a variety of ways, 
+including but not limited to:
 
-Coding Conventions
-------------------
-Make an attempt to match the format of existing code. The basic conventions are:
-- Comments are recommended as long as they are brief, meaningful, and non-intrusive
-- Variables should be defined using snake case (e.g. snake_case)
-- Functions should be defined using snake case (e.g. snake_case())
-- Constants should be defined using upper snake case (e.g. SNAKE_CASE)
-- Classes should defined using pascal case (e.g. PascalCase)
-- Lines should not contain more than 128 characters<br>
-_Note: suggestions to coding conventions are welcome, refactoring as things change is necessary to support maintainable 
-code_
+- Bug fixes
+- New features
+- Documentation improvements
+- Reporting and collaborating to open [issues](https://github.com/pfrest/pfSense-pkg-RESTAPI/issues)
+- Opening and contributing to [discussions](https://github.com/pfrest/pfSense-pkg-RESTAPI/discussions)
 
-Creating new API functionality
----------------------
-Most contributions to this project will be in the form of integrating new API endpoints. API endpoints are comprised of
-a few different components. It is strongly recommended that you familiarize yourself with pfSense's PHP shell before
-diving into creating endpoints. To get started writing your own endpoints, please follow the steps below:
+To make a code contribution, please follow these steps:
 
-## Writing the API model ## 
-At the core of the API endpoint is the API model. This is a class that validates client request data, writes changes
-to the pfSense configuration file, and makes any corresponding system changes. pfSense API is distributed with a 
-custom micro-framework to accommodate developers wanting to contribute or create their own API models and endpoints.
+1. Fork the repository on [GitHub](https://github.com/pfrest/pfSense-pkg-RESTAPI).
+2. Clone your fork locally and make your changes.
+3. Commit your changes and push them to your fork.
+4. Open a pull request on the main repository to merge your changes into the project.
+5. Wait for your pull request to be reviewed and merged.
 
-#### Getting Started ####
-To get started creating a new API model, you first need to create a new PHP file in `/files/etc/inc/api/models` and
-create a new class that extends our APIModel framework class:
+!!! Important
+    If your contribution involves a security vulnerability, please do not open a public issue or pull request. Instead,
+    please report the vulnerability to a [project maintainer](index.md#maintainers) directly.
+
+## Pull Requests
+
+When submitting a pull request, please be aware of the various development branches used by the project and base your branch accordingly. Ensure your pull request's target branch is set to merge into the appropriate branch.
+
+### next_patch
+
+The `next_patch` branch is used for small bug fixes, minor documentation corrections, and other small changes that do not introduce new features or break existing functionality. Changes implemented in this branch will be included in the next patch release.
+
+### next_minor
+
+The `next_minor` branch is used for new features, enhancements, fixes, and other changes that do not introduce major breaking changes. Breaking changes _are_ allowed in minor release as long as the impact is minimal and justified. Changes implemented in this branch will be included in the next minor release.
+
+### next_major
+
+The `next_major` branch is dedicated to major changes to the projects structure, schemas, and overall functionality. Pull requests to this branch are allowed, but are rarely accepted as the branch is intended for fundamental changes to the project. Changes implemented in this branch will be included in the next major release.
+
+### master
+
+The `master` branch reflects the latest stable release of the project. Pull requests should _not_ be made to this branch directly. Instead, pull requests should be made to one of the other branches and merged into `master` when a new release is ready. Notable exceptions to this rule are:
+
+- Emergency security fixes that need to be applied to the latest stable release.
+- Dependency updates that do not break existing functionality.
+- Documentation updates that are not tied to a specific release.
+
+## Project Structure
+
+The majority of the pfSense REST API package code can be found at `pfSense-pkg-RESTAPI/files/usr/local/pkg/RESTAPI`.
+The project utilizes PHP namespaces to organize its codebase.
+
+Below is a brief overview of the project's structure:
+
+### RESTAPI/
+
+The main namespace for the REST API package. All classes and interfaces are organized under this namespace or a child
+namespace within the `RESTAPI/` directory.
+
+### .resources/
+
+While not a PHP namespace, this directory contains common resources and tools used by the REST API package. This includes:
+
+#### cache/
+
+Contains the cache files for the REST API package. Cache files are typically JSON datasets populated by [\RESTAPI\Core\Cache](https://pfrest.org/php-docs/classes/RESTAPI-Core-Cache.html) child classes and are refreshed on the schedule defined in the class.
+
+#### vendor/
+
+Contains additional PHP libraries and classes required by the REST API package. Because pfSense does not include a PHP package manager, these libraries are installed to this directory via composer when the package is built.
+
+#### scripts/
+
+Contains helper scripts for the REST API package. These scripts are used to automate tasks such as generating OpenAPI documentation, running tests, and more.
+
+### Auth/
+
+Contains the [\RESTAPI\Core\Auth](https://pfrest.org/php-docs/classes/RESTAPI-Core-Auth.html) child classes. [Auth classes](BUILDING_CUSTOM_AUTH_CLASSES.md) are used to define and manage authentication methods for the REST API package.
+
+### Caches/
+
+Contains the [\RESTAPI\Core\Cache](https://pfrest.org/php-docs/classes/RESTAPI-Core-Cache.html) child classes. [Cache classes](BUILDING_CUSTOM_CACHE_CLASSES.md) are used to define and manage cache data and files for the REST API package.
+
+### ContentHandlers/
+
+Contains the [\RESTAPI\Core\ContentHandler](https://pfrest.org/php-docs/classes/RESTAPI-Core-ContentHandler.html) child classes. [ContentHandler classes](BUILDING_CUSTOM_CONTENT_HANDLER_CLASSES.md) are used to define and manage the supported `content-type` and `accept` header options for the REST API package.
+
+### Core/
+
+Contains the [core classes and interfaces](https://pfrest.org/php-docs/namespaces/restapi-core.html) for the REST API package framework.
+
+### Dispatchers/
+
+Contains the [\RESTAPI\Core\Dispatcher](https://pfrest.org/php-docs/classes/RESTAPI-Core-Dispatcher.html) child classes. [Dispatcher classes](BUILDING_CUSTOM_DISPATCHER_CLASSES.md) are used to define and manage long-running processes that run in the background.
+
+### Endpoints/
+
+Contains the [\RESTAPI\Core\Endpoint](https://pfrest.org/php-docs/classes/RESTAPI-Core-Endpoint.html) child classes for the REST API package. [Endpoint classes](BUILDING_CUSTOM_ENDPOINT_CLASSES.md) are used to define, customize, and manage the REST API endpoints. Each endpoint class corresponds to a specific REST API endpoint in the pfSense web root and is responsible for dynamically generating the endpoint's PHP file in the web root.
+
+### Fields/
+
+Contains the [\RESTAPI\Core\Field](https://pfrest.org/php-docs/classes/RESTAPI-Core-Field.html) child classes. Field classes are used to define and manage various data types supported by the REST API and are intended to be [assigned to Model classes](BUILDING_CUSTOM_MODEL_CLASSES.md#define-field-objects).
+
+### Forms/
+
+Contains the [\RESTAPI\Core\Form](https://pfrest.org/php-docs/classes/RESTAPI-Core-Form.html) child classes. Forms are used to dynamically generate pfSense webConfigurator pages for a specific Model class.
+
+### Models/
+
+Contains the [\RESTAPI\Core\Model](https://pfrest.org/php-docs/classes/RESTAPI-Core-Model.html) child classes. [Model classes](BUILDING_CUSTOM_MODEL_CLASSES.md) are used to define and manage the data structure of the object's the REST API package interacts with (i.e. firewall rules, static routes, etc.).
+
+### ModelTraits/
+
+Contains PHP Traits that can be used to extend the functionality of Model classes. Traits are used to define and manage common functionality that can be shared across multiple Model classes. For example, Models that
+interact with log files can use the `LogFileTrait` to add log file specific functionality to the Model.
+
+### QueryFilters/
+
+Contains the [\RESTAPI\Core\QueryFilter](https://pfrest.org/php-docs/classes/RESTAPI-Core-QueryFilter.html) child classes. [QueryFilter classes](BUILDING_CUSTOM_QUERY_FILTER_CLASSES.md) are used to define and manage the query filters that are used to filter data returned by the REST API. For information about writing query filters, see the [Building Custom Query Filter Classes](BUILDING_CUSTOM_QUERY_FILTER_CLASSES.md) documentation.
+
+### Responses/
+
+Contains the [\RESTAPI\Core\Response](https://pfrest.org/php-docs/classes/RESTAPI-Core-Response.html) child classes. Response classes are throwable classes that are used to generate and return a specific HTTP response code and message. Endpoints will automatically catch these exceptions if thrown and return the appropriate, JSON formatted response to the client along with the appropriate HTTP response code and headers.
+
+### Tests/
+
+Contains the [\RESTAPI\Core\TestCase](https://pfrest.org/php-docs/classes/RESTAPI-Core-TestCase.html) child classes. TestCase classes are used to define and manage the tests for the REST API package. See the [Testing](#testing) section for more information.
+
+### Validators/
+
+Contains the [\RESTAPI\Core\Validator](https://pfrest.org/php-docs/classes/RESTAPI-Core-Validator.html) child classes. [Validator classes](BUILDING_CUSTOM_VALIDATOR_CLASSES.md) are reusable classes that are used to validate data for a specific Field object. They are intended to be assigned to a Field object's `validators` property to perform the specific validation against that field.
+
+### autoloader.inc
+
+The autoloader script for the REST API package. This file can be included in your .php or .inc file's `require_once` statements to automatically load all RESTAPI classes.
+
+!!! Tip
+    The full PHP API reference for this package including documentation for all applicable classes can be
+    found [here](https://pfrest.org/php-docs/).
+
+## Style Guidelines
+
+This projects uses opinionated code formatters to ensure a consistent code style across the project, this also ensures
+that contributions are easier to review and maintain. The project uses the following code formatters:
+
+- [Prettier](https://prettier.io) with the [PHP plugin](https://github.com/prettier/plugin-php) for PHP files
+    - From the project root, run `npm install` to install Prettier and the Prettier-PHP plugin.
+    - From the project root, run `./node_modules/.bin/prettier --write .` to format all files in the project.
+- [Black](https://black.readthedocs.io/en/stable/) for Python files
+    - From the project root, run `pip install -r requirements.txt` to install Black.
+    - From the project root, run `black .` to format all Python files in the project.
+
+## Building the Package From Source
+
+Building this package requires access to a suitable FreeBSD build environment. The package must be built using the FreeBSD
+version that corresponds to the pfSense version you are building for. Luckily, there are several tools available to help
+you build the package:
+
+### Scripted Build Process
+
+#### Step 1: Install Virtualbox and Vagrant
+
+On your development machine, install [Virtualbox](https://www.virtualbox.org) and [Vagrant](https://www.vagrantup.com).
+These tools will allow you to create a FreeBSD virtual machine for building the package with minimal effort.
+
+#### Step 2: Clone the Repository
+
+Clone the repository to your development machine:
+
+```bash
+git clone git@github.com:pfrest/pfSense-pkg-RESTAPI.git
+```
+
+#### Step 3: Run the vagrant-build.sh script
+
+From the project root, run the `vagrant-build.sh` script to create a FreeBSD virtual machine and build the package:
+
+```bash
+sh vagrant-build.sh
+```
+
+After the script completes, the package will be built and the resulting `.pkg` file will be located in your current
+working directory.
+
+!!! Important
+    - You will need to copy this `.pkg` file to your pfSense instance and install it using `pkg`. The package will not operate correctly if installed on a non-pfSense FreeBSD system.
+    - The script will not automatically destroy the virtual machine after the build process completes. You will need to manually destroy the virtual machine using `vagrant destroy` when you are finished.
+
+#### Supported Build Environment Variables
+
+Below are the supported environment variables to customize the build process:
+
+- `FREEBSD_VERSION`: The version of FreeBSD to use for the build. This must be an existing Vagrant box name including the `freebsd/` prefix. The default value is `freebsd/FreeBSD-14.0-CURRENT`. For a list of available boxes, see the [Vagrant Cloud](https://app.vagrantup.com/freebsd) page.
+- `BUILD_VERSION`: The version tag to give the build, this must be in a FreeBSD package version format (e.g. `0.0_0`). The default value is `0.0_0-dev`.
+
+## Testing
+
+Testing this package poses a number of challenges. Because pfSense is a hardened, security-focused operating system,
+it is difficult to install traditional testing tools like PHPUnit. Instead, the package's framework includes a custom
+[TestCase class](https://pfrest.org/php-docs/classes/RESTAPI-Core-TestCase.html) that resembles PHPUnit, but is designed 
+to work within the pfSense environment without requiring additional dependencies. This project uses a mix of unit tests,
+integration tests, and end-to-end tests to ensure the package is stable and reliable. Common test cases include:
+
+- Ensuring the package's framework functions as intended.
+- Ensuring Model classes correctly configure and interact with the pfSense system. This includes testing that the
+  corresponding backend services are correctly configured after a Model object is created, updated, deleted, etc.
+- Ensuring that the package's endpoints correctly handle requests and return the expected responses.
+
+It is not important to differentiate between unit, integration and end-to-end tests when writing tests for this package.
+The package's testing suite is designed to run all tests in a single command and will automatically categorize tests.
+The most important thing is to ensure that tests are written to sufficiently cover the expected behavior of the package.
+
+### Writing Tests
+
+Writing tests for the package is similar to writing tests for any other PHP project. The package's testing framework
+will automatically discover and run tests that extend the package's [TestCase class](https://pfrest.org/php-docs/classes/RESTAPI-Core-TestCase.html)
+and are located in the `RESTAPI/Tests/` directory. To write a test, you can create a new PHP file in the `RESTAPI/Tests/`
+directory and extend the `TestCase` class. Any method within your TestCase class that begins with `test` will be run
+as a test case.
+
+Below is a simple example of a TestCase class:
 
 ```php
 <?php
-require_once("api/framework/APIModel.inc");
 
-class NewAPIModel extends APIModel {
-    
-}
-```
+namespace RESTAPI\Tests;
 
-#### Constructing the API Model ####
-In order to use the APIModel framework, you must add a `__construct()` method to your new API model class and 
-initialize the APIModel class as such. Additionally, you may specify any model attribute overrides within this 
-method:
+require_once('RESTAPI/autoloader.inc');
 
-```php
-<?php
-require_once("api/framework/APIModel.inc");
+use RESTAPI\Core\TestCase;
 
-class NewAPIModel extends APIModel {
-    # Create our construct method
-    public function __construct() {
-        parent::__construct();    // Initializes our APIModel class
-
-        # Add your API model properties here (see Overriding Base Model Properties
-        $this->privileges = ["page-all", "page-diagnostics-arptable"];
-        $this->requires_auth = false;
+class MyTestCase extends TestCase
+{
+    public function test_something()
+    {
+        # Add your test logic here
+        $this->assert_is_true(true);
     }
 }
 ```
 
-#### Overriding Base Model Properties ####
-There are several class properties that you can customize to fit the needs of your API Model. If a model attribute is
-not specified, the default values are assumed:
- 
-- `$this->privileges` : Allows you to set what pfSense permissions are required for clients to access this model. This
-utilizes the same permissions as the pfSense webConfigurator. Specify the privileges internal config value in array
-format. Defaults to `["page-all"]` which requires client to have the 'WebCfg - All Pages' permission. A list of pfSense
-privileges can be found here: https://github.com/pfsense/pfsense/blob/master/src/etc/inc/priv.defs.inc
+!!! Important
+    The testing framework will make a copy of the pfSense configuration before the tests are run and will restore the
+    configuration after the tests complete. This ensures that the tests do not modify the pfSense configuration 
+    permanently which could cause issues with the firewall or remaining tests. It is still recommended that any changes
+    made to the configuration during a test are removed or reverted at the end of the test.
 
-- `$this->requires_auth` : Specify whether authentication and authorization is required for the API model. If set to 
-`false` clients will not have to authenticate or have privilege to access. Defaults to `true`.
+### Running Tests
 
-- `$this->set_auth_mode` : Allows you to explicitly specify the API authentication mode. For example, if you are 
-writing a model that tests user's local database credentials and do not want the model to assume the API's configured
-auth mode you would specify `$this->set_auth_mode = "local";` to always force local authentication. Defaults to the 
-API's configured auth mode in the /api/ webConfigurator page.
+To run all tests for the package, you can use the following command:
 
-- `$this->set_read_mode` : Allows the read-only API setting to be bypassed for this model. If you set this value to 
-`true` the model will be allowed to use POST, PUT or DELETE methods even when the API is in read-only mode. There is 
-rarely a use case for this. Do not override this property unless absolutely needed. 
-
-- `$this->change_note` : Sets the description of the action that occurred via API. This value will be shown in the 
-change logs found at Diagnostics > Backup & Restore > Config History. This defaults to "Made unknown change via API". 
-This is only necessary if your API model writes changes to the configuration.
-
-
-#### Other Base Model Properties ####
-There are other properties inherited from APIModel that are not intended (and shouldn't be) overridden by your
-custom API model:
-
-- `$this->client` : An APIAuth object that contains information about the client (for more see Accessing Client Data)
-- `$this->initial_data` : The request data as it was when the object was created
-- `$this->validated_data` : An array for validators to use to populate data that has been validated
-- `$this->errors` : An array to populate any errors encountered. Should be an array of APIResponse values.
-- `$this->config` : Our pfSense configuration array. You may read current configuration values using this array or write
-changes to the configuration by updating it's values. If you do make changes to the configuration, you must use call
-`$this->write_config()` to apply them. 
-- `$this->id` : A property to track the current instances configuration ID. This is primarily helpful for updating and 
-deleting objects.
-- `$this->validate_id` : A boolean to dictate whether the model object should require validation of the configuraiton ID.
-This defaults to true, but can be useful for nested model object calls where you would like to validate a payload before
-it's parent is created. It is entirely up to you to implement this property if desired.
-
-#### Reading and Writing to pfSense's XML Configuration ####
-Included in the API framework are properties and methods to read and write to pfSense's XML configuration. Please note
-that other functions are likely required to configure pfSense's backend to use the new configuration. These properties
-and methods are available anywhere within your API model:
-
-- `$this->config` : Our pfSense XML configuration in a PHP array format. You may read the current configuration from 
-this property or update/add new configuration by assigning the corresponding array key new values
-- `$this->write_config()` : This method writes any changes made to $this->config to pfSense's XML configuration file. 
-Any changes made to $this->config will not be applied until this method is executed. 
-
-#### Overriding API Model Validation ####
-By default, API models do not provide any sort of validation. You are responsible for overriding the class method to 
-validate the request. To validate requests, you must override the `validate_payload()` method to check specific field(s)
-in the `$this->initial_data` property and either add them to our `$this->validated_data` property if they are valid, or 
-appends an error response to the `$this->errors` property.
-
-For example:
-```php
-<?php
-require_once("api/framework/APIModel.inc");
-
-class NewAPIModel extends APIModel {
-    public function __construct() {
-        parent::__construct();
-        $this->privileges = ["page-all", "page-diagnostics-arptable"];
-        $this->requires_auth = false;
-    }
-
-    # Overrides our APIModel validate_payload method to validate data within our initial_data property
-    public function validate_payload() {
-        # Check if we have a test value in our payload, if so add the value to validated_data array
-        if (array_key_exists("test", $this->initial_data)) {
-            $this->validated_data["test"] = $this->initial_data["test"];
-        } 
-        # Otherwise, append a new error response to our error list (see Writing API responses for more info)
-        else {
-            $this->errors[] = APIResponse\get(1);
-        }      
-    }
-}
+```bash
+pfsense-restapi runtests
 ```
 
-#### Writing API Model Action ####
-By default, the API model will return a 'Your API request was valid but no actions were specified for this endpoint' 
-error after validating input. This is because we need to tell it what to do when our request is valid! We do this by 
-overriding the APIModel's `action()` method. This method should simply be a set of tasks to perform upon a 
-successful API call. If you are writing an endpoint to perform a change that is usually performed via the pfSense 
-webConfigurator, it may be helpful to look at the PHP code for the webConfigurator page. This method must return an
-APIResponse item.
+To run tests that contain a specific keyword, you can use the following command:
 
-As a basic example, if I wanted to add our validated input to our pfSense configuration:
-
-```php
-class NewAPIModel extends APIModel {
-    public function __construct() {
-        parent::__construct();
-        $this->privileges = ["page-all", "page-diagnostics-arptable"];
-        $this->requires_auth = false;
-        
-        # CALL YOUR VALIDATOR METHODS HERE. This must be an array of function calls!
-        $this->validators = [
-            $this->validate_payload()
-        ];   
-    }
-
-    public function validate_payload() {
-        if (array_key_exists("test", $this->initial_data)) {
-            $this->validated_data["test"] = $this->initial_data["test"];
-        } 
-        else {
-            $this->errors[] = APIResponse\get(1);
-        }      
-    }
-    
-    # Tell our API model what to do after successfully validating the client's request
-    public function action(){
-        $this->config["test"][] = $this->validated_data;          // Write a new 'test' item to our master config
-        $this->write_config();       // Apply our configuration change
-        return APIResponse\get(0, $this->validated_data);   // Return a success response containing our added data
-    }
-}
+```bash
+pfsense-restapi runtests <keyword>
 ```
 
-#### Accessing Client Data ####
-If for any reason you need to access client data from within your API model class, you can access the `$this->client`
-property. This is an APIAuth object that contains details about the client:
+!!! Danger
+    Running tests is a disruptive process and should not be done on a production pfSense instance. It is recommended to
+    only run tests on a development or testing instance of pfSense. A virtual machine with snapshots is ideal for this.
 
-- `$this->client->username` : Our client's corresponding pfSense username
-- `$this->client->ip_address` : The IP address of our client
-- `$this->client->is_authenticated` : Whether the client successfully authenticated. Keep in mind the APIModel will
-handle all authentication and authorization for you, so this is likely unneeded.
-- `$this->client->is_authorized` : Whether the client was authorized. Keep in mind the APIModel will
-handle all authentication and authorization for you, so this is likely unneeded.
-- `$this->client->privs` : An array of privileges this user has
-- `$this->client->auth_mode` : The authentication mode that was used to authenticate the user
+## Documentation
 
-## Writing API endpoints ####
-API endpoints are classes that map API models to various HTTP methods and also specify the URL where the endpoint 
-will be available. API endpoints are dynamically generated by the frameworks `/usr/local/share/pfSense-pkg-API/manage.php` script.
+There are three different sets of documentation for this project, each serves a different purpose and is managed by
+different tools:
 
-#### Getting Started ####
-To get started creating a new API endpoint, you first need to create a new PHP file in `/files/etc/inc/api/endpoints` 
-and create a new class that extends our APIEndpoint framework class:
+### Mkdocs
 
-```php
-<?php
-require_once("api/framework/APIEndpoint.inc");
+The pfSense REST API Guide site is built using [Mkdocs](https://www.mkdocs.org). These docs are mostly intended to help users
+get started using the package, as well as providing an introduction to development of the package for more advanced users.
+The source files for the site are written in Markdown and located in the `docs/` directory and the configuration file 
+is located at `mkdocs.yml`. To start a local development server for the documentation site while you work on documentation, 
+you can run the following commands:
 
-class NewAPIEndpoint extends APIEndpoint {
-    
-}
+```bash
+python3 -m pip install -r requirement.txt
+mkdocs serve
 ```
 
-#### Constructing the API Endpoint ####
-In order to use the APIEndpoint framework, you must add a `__construct()` method to your new API endpoint class and 
-initialize the APIEndpoint class as such. Additionally, you may specify any model attribute overrides within this 
-method:
+!!! Note
+    You must have Python 3 installed on your system to run the Mkdocs development server. It is recommended to setup
+    a [virtual environment](https://docs.python.org/3/library/venv.html) for this project to avoid conflicts with other 
+    Python projects.
 
-```php
-<?php
-require_once("api/framework/APIEndpoint.inc");
+### PHPDoc
 
-class NewAPIEndpoint extends APIEndpoint {
-    # Create our construct method
-    public function __construct() {
-        parent::__construct();
+The [PHP reference documentation](https://pfrest.org/php-docs/) for this project is generated using 
+[PHPDocumentor](https://www.phpdoc.org). The PHP reference provides detailed documentation for all PHP classes, functions,
+script, etc. included in the package and is intended for those wishing to aide in development of the package. PHPDoc 
+looks at the PHPDoc comments in the project's PHP files and generates a static HTML site with the documentation. 
+The PHPDoc configuration file is located at `phpdoc.dist.xml`. There are two ways to generate the PHP documentation 
+and start a local development server to view the documentation:
 
-        # Add your API endpoint properties here (see Overriding Base Model Properties
-        $this->url = "/api/v1/firewall/your_new_endpoint";
-    }
-}
+!!! Important
+    This should be done on your local development machine and not on a pfSense instance.
 
-```
-#### Overriding Base Model Properties ####
-There are class properties that you can customize to fit the needs of your API endpoint. If a model attribute is
-not specified, the default values are assumed:
- 
-- `$this->url` : Specify the URL where this endpoint will be built. For example, `/api/v1/firewall/your_new_endpoint`.
-Please note that this URL should start with a `/` but not end with one. This will recursively create any directory 
-within the URL path and overwrite any existing index.php file at this location. Defaults to `null` which will throw an
-error when building endpoints.
-- `$this-query_excludes` : Specify parameters to exclude from queries on GET requests. This is typically only necessary
-if your GET request requires parameters to locate data.
+#### Via Phar
+```bash
+# Download the phpdoc phar
+wget https://phpdoc.org/phpDocumentor.phar
+chmod +x phpDocumentor.phar
 
-#### Overriding Base Model Methods ####
-There are class methods that you will need to override to map API models to specific HTTP methods. If any of these
-methods are not overridden, a "method not supported" response will be returned. Please note that all classes within
-`/etc/inc/api/models/` are imported by the APIEndpoint base class so you do not need to import your API models again.
-Each overridden method should return the return data of the API model's `call()` method.
+# Build the docs
+./phpDocumentor.phar -c phpdoc.dist.xml
 
-```php
-<?php
-require_once("api/framework/APIEndpoint.inc");
-
-class NewAPIEndpoint extends APIEndpoint {
-    # Create our construct method
-    public function __construct() {
-        parent::__construct();
-
-        # Add your API endpoint properties here (see Overriding Base Model Properties
-        $this->url = "/api/v1/firewall/your_new_endpoint";
-    }
-
-    # Override the get() method to map the model that should be used upon a GET request
-    protected function get() {
-        return (new NewAPIModelRead())->call();
-    }
-
-    # Override the post() method to map the model that should be used upon a POST request
-    protected function post() {
-        return (new NewAPIModelCreate())->call();
-    }
-    
-    # Override the put() method to map the model that should be used upon a PUT request
-    protected function put() {
-        return (new NewAPIModelUpdate())->call();
-    }
-    
-    # Override the delete() method to map the model that should be used upon a DELETE request
-    protected function delete() {
-        return (new NewAPIModelDelete())->call();
-    }
-}
-```
-#### Building the API endpoint ####
-API endpoint classes are merely blueprints to build the actual endpoint within pfSense's web root (`/usr/local/www/`).
-These endpoints are automatically built when the package is installed. If you need to manually build endpoints to test,
-you may run `php -f /usr/local/share/pfSense-pkg-API/manage.php buildendpoints`. This will output a list of endpoint classes that
-were built and the file path they were built at. If there was a problem building an endpoint, an error message will 
-be returned and the script will exit on a non-zero return code.
-
-## Writing API responses ##
-The API uses a centralized API response array (found in `/files/etc/inc/api/framework/APIResponse.inc` of this repo). 
-Each response corresponds with a unique ID that can be used to get the API response message, status, etc. This is 
-particularly helpful when API response messages need to be changed as it is always in one central location. To add a 
-new API response, you may add a new array item to the `$responses` variable within the `get()` function of 
-`/files/etc/inc/api/framework/APIResponse.inc`. Each response within the array should be formatted as an associative
-array with the `status`, `code`, `return`, and `message` keys. 
-
-For example, if I needed to write a new error response for API endpoint I could add:
-
-```
-620 => [
-    "status" => "bad request",     # Use this field to describe the HTTP response (not found, bad request, ok, etc.)
-    "code" => 400,                 # Use this field to set the HTTP response code that will be returned to the client
-    "return" => $id,               # This should always return the API response ID, in this case 620.
-    "message" => "Error found!"    # Set a descriptive response message
-]
+# Start a local development server
+cd .phpdoc/build
+php -S localhost:8000
 ```
 
-After this response item is added to to the `$responses` variable within the `get()` function of 
-`/files/etc/inc/api/framework/APIResponse.inc`, you can get the response within your API model like this:
+#### Via Docker
+```bash
+# Build the docs using Docker
+docker run --rm -v $(pwd):/data phpdoc/phpdoc run -c phpdoc.dist.xml
 
-`$this->errors[] = APIResponse\get(620);`
-
-Optionally, you can add data to the response as a parameter of the `get()` function like this:
-
-`$this->errors[] = APIResponse\get(620, $some_data);`
-
-## Writing tool functions ##
-Often times you will need to create functions to condense redundant tasks. You can place any necessary tool functions in
-`/files/etc/inc/api/framework/APITools.inc`. You may then access the tool function from your API model like this:
-
-`$some_variable = APITools\your_custom_tool_function();`
-
-
-## Writing API Unit Tests ##
-Unit tests are written using Python3. pfSense API includes a an unit_test_framework module in the `tests` directory to make
-this process simple. Unit tests help to ensure each endpoint remains functional when changes have been made.
-
-#### Getting Started ####
-To get started creating a new API unit test, you first need to create a new Python3 file in `/tests`. This file must 
-start with `test` and end with `.py` to be included in the `run_all_tests.py` script. Once you have created this file, 
-you must create a new class that extends our APIUnitTest framework class:
-
-```python
-import unit_test_framework
-
-class NewAPIUnitTest(unit_test_framework.APIUnitTest):
-    # ...
+# Start a local development server
+cd .phpdoc/build
+php -S localhost:8000
 ```
 
-#### Overriding Base Model Properties ####
-The APIUnitTest class requires you to override a some properties to function correctly:
+!!! Note
+    This method requires you to have Docker installed and running on your system. If you do not have Docker installed, you can
+    use the Phar method to generate the documentation.
 
-- `url` : A string specifying the URL this unit test will be testing
-- `time_delay` : An integer specifying how many seconds should be waited between requests. Defaults to `1`.
-- `get_tests` : A list of dictionary formatted test parameters for GET requests. If this endpoint does not support 
-GET requests, you do not need to override this property. If this endpoint does support GET request, but does not require
-any payload data to receive a valid response you must set this value to `[{}]`. Each dictionary can contain:
-    - `name` : set a descriptive name to be printed alongside test results (defaults to `unnamed test`)
-    - `payload` : a nested dictionary that contains the request payload to use when running the test (defaults to `{}`)
-    - `status` : an integer that specifies the tests expected HTTPS status code (defaults to `200`) 
-    - `return` : an integer that specifies the tests expected API return code (defaults to `0`)
-    - `resp_time` : a float that specifies the tests maximum response time expected from the API endpoint
-    - `auth_payload` : a dictionary containing authentication payload values (typically `client-id` and `client-token`) 
-    to use with the corresponding request (defaults the username and password passed into the command)
-    
-- `post_tests` : A list of dictionary formatted test parameters for POST requests. If this endpoint does not support 
-POST requests, you do not need to override this property. If this endpoint does support POST request, but does not require
-any payload data to receive a valid response you must set this value to `[{}]`. Each dictionary can contain:
-    - `name` : set a descriptive name to be printed alongside test results (defaults to `unnamed test`)
-    - `payload` : a nested dictionary that contains the request payload to use when running the test (defaults to `{}`)
-    - `status` : an integer that specifies the tests expected HTTPS status code (defaults to `200`) 
-    - `return` : an integer that specifies the tests expected API return code (defaults to `0`)
-    - `resp_time` : a float that specifies the tests maximum response time expected from the API endpoint
-    - `auth_payload` : a dictionary containing authentication payload values (typically `client-id` and `client-token`) 
-    to use with the corresponding request (defaults the username and password passed into the command)
-    
-- `put_tests` : A list of dictionary formatted test parameters for PUT requests. If this endpoint does not support 
-PUT requests, you do not need to override this property. If this endpoint does support PUT request, but does not require
-any payload data to receive a valid response you must set this value to `[{}]`. Each dictionary can contain:
-    - `name` : set a descriptive name to be printed alongside test results (defaults to `unnamed test`)
-    - `payload` : a nested dictionary that contains the request payload to use when running the test (defaults to `{}`)
-    - `status` : an integer that specifies the tests expected HTTPS status code (defaults to `200`) 
-    - `return` : an integer that specifies the tests expected API return code (defaults to `0`)
-    - `resp_time` : a float that specifies the tests maximum response time expected from the API endpoint
-    - `auth_payload` : a dictionary containing authentication payload values (typically `client-id` and `client-token`) 
-    to use with the corresponding request (defaults the username and password passed into the command)
+### OpenAPI (Swagger UI)
 
-- `delete_tests` : A list of dictionary formatted test parameters for DELETE requests. If this endpoint does not support 
-DELETE requests, you do not need to override this property. If this endpoint does support DELETE request, but does not require
-any payload data to receive a valid response you must set this value to `[{}]`. Each dictionary can contain:
-    - `name` : set a descriptive name to be printed alongside test results (defaults to `unnamed test`)
-    - `payload` : a nested dictionary that contains the request payload to use when running the test (defaults to `{}`)
-    - `status` : an integer that specifies the tests expected HTTPS status code (defaults to `200`) 
-    - `return` : an integer that specifies the tests expected API return code (defaults to `0`)
-    - `resp_time` : a float that specifies the tests maximum response time expected from the API endpoint
-    - `auth_payload` : a dictionary containing authentication payload values (typically `client-id` and `client-token`) 
-    to use with the corresponding request (defaults the username and password passed into the command)
-    
-- `get_responses` : A list of previously executed GET requests in a dictionary format. Failing responses will not be 
-included.
+The OpenAPI documentation ([Swagger UI](https://pfrest.org/api-docs/)) provides accurate documentation for the various
+API endpoints and their available attributes. The OpenAPI specification is automatically generated by the package using 
+properties defined in Endpoint, Model, Fields, Auth, ContentHandler and Response classes. Each of these classes have properties 
+that map to OpenAPI properties and are used to generate the OpenAPI documentation. The OpenAPI documentation is 
+automatically generated when the package is initially installed and the Swagger UI is accessible under 'System > 
+REST API > Documentation'. If you make changes to the package's codebase, you can regenerate the OpenAPI documentation 
+to include the changes by running the following command on your pfSense instance:
 
-- `post_responses` : A list of previously executed POST requests in a dictionary format. Failing responses will not be 
-included.
-
-- `put_responses` : A list of previously executed PUT requests in a dictionary format. Failing responses will not be 
-included.
-
-- `delete_responses` : A list of previously executed DELETE requests in a dictionary format. Failing responses will not be 
-included.
-
-#### Other Base Model Properties
-The APIUnitTest class also contains a few properties that are not intended to be overridden:
-
-- `uid` : a unique ID that can be used for payload fields that required a unique value
-
-#### Overriding Base Model Methods ####
-There are methods that will assist you when you need to dynamically format API request data. These are typically used 
-when you need to add payload data that is dependent on a previous API response. The following methods may 
-overridden:
-
-- `pre_get()` : Runs before the GET request is made.
-- `post_get()` : Runs after the GET request is made.
-- `pre_post()` : Runs before the POST request is made.
-- `post_post()` : Runs after the POST request is made.
-- `pre_put()` : Runs before the PUT request is made.
-- `post_put()` : Runs after the PUT request is made.
-- `pre_delete()` : Runs before the DELETE request is made.
-- `post_delete()` : Runs after the DELETE request is made.
-
-#### Running Unit Tests ####
-Once you have written your unit test class, you must ensure you create the unit test object at the end of the file
-you've created like so:
-
-```python
-import unit_test_framework
-
-class NewAPIUnitTest(unit_test_framework.APIUnitTest):
-    url = "/api/v1/your_endpoint"
-    get_requests = [{}]
-    post_requests = [
-        {   
-            "payload": {
-                "some_parameter": "some value to create"
-            },
-            "status": 400,
-            "return": 1,
-            "resp_time": 0.5
-        },
-        {   
-            "payload": {
-                "some_other parameter": "some other value to create"
-            },
-            "status": 200,
-            "return": 0,
-            "resp_time": 0.6
-        },    ]
-    put_requests = [
-        {   
-            "payload": {
-                "some_parameter": "some value to update"
-            },
-            "status": 400,
-            "return": 1,
-            "resp_time": 0.5
-        },
-        {   
-            "payload": {
-                "some_other parameter": "some other value to update"
-            },
-            "status": 200,
-            "return": 0,
-            "resp_time": 0.6
-        },  
-    ]  
-    delete_requests = [
-        {   
-            "payload": {
-                "some_parameter": "some value to delete"
-            },
-            "status": 200,
-            "return": 0,
-            "resp_time": 0.5
-        },
-    ]     
-
-NewAPIUnitTest()
+```bash
+pfsense-restapi buildschemas
 ```
 
-Once this is done, you can run the unit test via command line by running:<br>
-`python3 test/test_your_unit_test_framework.py --host <ENTER PFSENSE IP/HOSTNAME HERE>`
+### GraphQL
 
-Or you may run all the unit tests by running:<br>
-`python3 test/run_all_tests.py`
+The GraphQL schema provides accurate documentation for the various GraphQL queries and mutations available in the package.
+The GraphQL schema is automatically generated by the package using properties defined in Endpoint, Models, and Fields.
+Each of these classes have properties that map to GraphQL properties and are used to generate the GraphQL schema. The
+GraphQL schema is automatically generated when the package is initially installed and the GraphQL schema is accessible
+at /api/v2/graphql/schema. If you make changes to the package's codebase, you can regenerate the GraphQL schema to include
+the changes by running the following command on your pfSense instance:
 
-Unit tests will check API responses for the following:
-- Ability to connect to API endpoint
-- API responses properly return data in a JSON format
-- API responses include the correct HTTP status code
-- API responses include the expected API return code
-- API responses are received within an acceptable time frame
-- CRUD success. POST requests are always run first, then GET requests to check that the creation was successful, then
-PUT requests attempt to update the created object, then finally DELETE requests attempt to destroy the object. 
-
-## Making the pfSense API package ##
-The package Makefile and pkg-plist files are auto generated by `tools/make_package.py`. This simply pulls the files and
-directories needed to build our package from the `files` directory. For more information on building the package, refer
-to `tools/README.md`
-
-## Creating or Updating Documentation ##
-Documentation is written and maintained using Postman. The JSON export of the Postman collection can be found in 
-`tools/templates/documentation.json`. Both the README.md and embedded documentation are generated using this JSON file. To update
-or add documentation, you can either import this collection to Postman, make your changes in Postman and then export the
-updated collection as JSON, or you may edit the JSON file directly if you are familiar with the structure. To generate
-the README.md and embedded documentation pages, you may use the `tools/make_documentation.py` script. For more info on
-running the script, refer to `tools/README.md`
- 
-Questions
----------
-There are some complex components to this project. Please feel free to reach out with any questions, 
-issues, or insight you have when creating API endpoints. Time permitting I am happy to help any way I can. 
+```bash
+pfsense-restapi buildschemas
+```
